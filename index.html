@@ -24,10 +24,15 @@
     <h2>尺寸 (mm)</h2>
     <label>寬度 <input id="wmm" type="number" value="90" min="10" max="210"></label>
     <label>高度 <input id="hmm" type="number" value="54" min="10" max="297"></label>
+
     <h2>文字</h2>
     <label>內容 <textarea id="text">我的玩具箱</textarea></label>
     <label>字體大小(px)<input id="fontSize" type="number" value="36"></label>
-    <label>顏色<input id="fontColor" type="color" value="#000000"></label>
+    <label>字體顏色 <input id="fontColor" type="color" value="#000000"></label>
+
+    <h2>背景</h2>
+    <label>背景顏色 <input id="bgColor" type="color" value="#ffffff"></label>
+
     <h2>圖示</h2>
     <div class="iconGrid" id="iconGrid"></div>
     <button onclick="download()">下載PNG</button>
@@ -42,13 +47,15 @@ const mmPerInch=25.4, dpi=300;
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 const wmm=document.getElementById('wmm'), hmm=document.getElementById('hmm');
 const txt=document.getElementById('text'), fontSize=document.getElementById('fontSize'), fontColor=document.getElementById('fontColor');
+const bgColor=document.getElementById('bgColor');
 const iconGrid=document.getElementById('iconGrid');
 
 let state={
   icon:{x:50,y:30}, 
   text:{x:50,y:70}, 
   current:"⭐", 
-  dragging:null
+  dragging:null,
+  bgColor:"#ffffff"
 };
 
 const icons=["⭐","🐻","🐱","❤️","🦖","🐧","🌈","🐤","😊"];
@@ -63,7 +70,10 @@ function draw(){
   const Wmm=+wmm.value, Hmm=+hmm.value;
   const Wpx=Math.round(Wmm/mmPerInch*dpi), Hpx=Math.round(Hmm/mmPerInch*dpi);
   cv.width=Wpx; cv.height=Hpx;
-  ctx.fillStyle="#fff"; ctx.fillRect(0,0,Wpx,Hpx);
+
+  // 背景
+  ctx.fillStyle=state.bgColor;
+  ctx.fillRect(0,0,Wpx,Hpx);
 
   // 文字
   ctx.fillStyle=fontColor.value;
@@ -96,6 +106,7 @@ cv.addEventListener('mouseleave',()=>{state.dragging=null;});
 cv.addEventListener('touchend',()=>{state.dragging=null;});
 
 function pick(e){
+  e.preventDefault();   // 手機避免觸發頁面滾動
   const pos=getPos(e), W=cv.width,H=cv.height;
   const tx=state.text.x/100*W, ty=state.text.y/100*H;
   const ix=state.icon.x/100*W, iy=state.icon.y/100*H;
@@ -105,15 +116,24 @@ function pick(e){
 
 function move(e){
   if(!state.dragging)return;
+  e.preventDefault();   // 確保拖曳不被當成滾動
   const pos=getPos(e), W=cv.width,H=cv.height;
-  if(state.dragging==="text"){ state.text.x=Math.round(pos.x/W*100); state.text.y=Math.round(pos.y/H*100); }
-  else if(state.dragging==="icon"){ state.icon.x=Math.round(pos.x/W*100); state.icon.y=Math.round(pos.y/H*100); }
+  if(state.dragging==="text"){ 
+    state.text.x=Math.round(pos.x/W*100); 
+    state.text.y=Math.round(pos.y/H*100); 
+  }
+  else if(state.dragging==="icon"){ 
+    state.icon.x=Math.round(pos.x/W*100); 
+    state.icon.y=Math.round(pos.y/H*100); 
+  }
   draw();
 }
 
+// 綁定事件
 txt.addEventListener('input',draw);
 fontSize.addEventListener('input',draw);
 fontColor.addEventListener('input',draw);
+bgColor.addEventListener('input',()=>{state.bgColor=bgColor.value; draw();});
 wmm.addEventListener('input',draw);
 hmm.addEventListener('input',draw);
 
